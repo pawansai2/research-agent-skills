@@ -7,13 +7,18 @@ Usage:
 """
 
 import argparse
+import sys
 from pathlib import Path
 
-try:
-    import spikeinterface.full as si
-except ImportError:
-    print("neuropixels-analysis: spikeinterface is not installed. Install with: uv pip install spikeinterface", file=__import__('sys').stderr)
-    raise SystemExit(2)
+
+def _load_dependencies() -> None:
+    """Import spikeinterface. Called after the arguments are parsed, so ``--help`` works without them."""
+    global si
+    try:
+        import spikeinterface.full as si
+    except ImportError as exc:
+        print(f"run_sorting.py needs spikeinterface ({exc}): uv pip install 'spikeinterface[full]'", file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 # Default parameters for each sorter
@@ -90,6 +95,7 @@ def main():
     parser.add_argument('--n-jobs', type=int, default=-1, help='Number of parallel jobs')
 
     args = parser.parse_args()
+    _load_dependencies()
 
     run_sorting(
         args.input,

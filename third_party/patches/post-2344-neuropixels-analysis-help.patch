@@ -1,0 +1,213 @@
+diff --git a/skills/neuropixels-analysis/scripts/compute_metrics.py b/skills/neuropixels-analysis/scripts/compute_metrics.py
+index ac7c994..bc1108d 100644
+--- a/skills/neuropixels-analysis/scripts/compute_metrics.py
++++ b/skills/neuropixels-analysis/scripts/compute_metrics.py
+@@ -7,11 +7,20 @@ Usage:
+ """
+ 
+ import argparse
++import sys
+ from pathlib import Path
+ import json
+ 
+-import pandas as pd
+-import spikeinterface.full as si
++
++def _load_dependencies() -> None:
++    """Import spikeinterface and pandas. Called after the arguments are parsed, so ``--help`` works without them."""
++    global pd, si
++    try:
++        import pandas as pd
++        import spikeinterface.full as si
++    except ImportError as exc:
++        print(f"compute_metrics.py needs spikeinterface and pandas ({exc}): uv pip install 'spikeinterface[full]' pandas", file=sys.stderr)
++        raise SystemExit(2) from None
+ 
+ 
+ # Curation criteria presets. snr and presence_ratio are minima, the other two are
+@@ -169,6 +178,7 @@ def main():
+     parser.add_argument('--n-jobs', type=int, default=-1, help='Number of parallel jobs')
+ 
+     args = parser.parse_args()
++    _load_dependencies()
+ 
+     compute_metrics(
+         args.sorting,
+diff --git a/skills/neuropixels-analysis/scripts/explore_recording.py b/skills/neuropixels-analysis/scripts/explore_recording.py
+index 8d1a4b8..09120fa 100644
+--- a/skills/neuropixels-analysis/scripts/explore_recording.py
++++ b/skills/neuropixels-analysis/scripts/explore_recording.py
+@@ -7,9 +7,19 @@ Usage:
+ """
+ 
+ import argparse
+-import spikeinterface.full as si
+-import matplotlib.pyplot as plt
+-import numpy as np
++import sys
++
++
++def _load_dependencies() -> None:
++    """Import spikeinterface, matplotlib and numpy. Called after the arguments are parsed, so ``--help`` works without them."""
++    global si, plt, np
++    try:
++        import spikeinterface.full as si
++        import matplotlib.pyplot as plt
++        import numpy as np
++    except ImportError as exc:
++        print(f"explore_recording.py needs spikeinterface, matplotlib and numpy ({exc}): uv pip install 'spikeinterface[full]' matplotlib numpy", file=sys.stderr)
++        raise SystemExit(2) from None
+ 
+ 
+ def explore_recording(data_path: str, stream_name: str = 'imec0.ap'):
+@@ -152,6 +162,7 @@ if __name__ == '__main__':
+     parser.add_argument('--output', default=None, help='Output directory for plots')
+ 
+     args = parser.parse_args()
++    _load_dependencies()
+ 
+     recording = explore_recording(args.data_path, args.stream)
+ 
+diff --git a/skills/neuropixels-analysis/scripts/export_to_phy.py b/skills/neuropixels-analysis/scripts/export_to_phy.py
+index e3303ba..b0b4fbf 100644
+--- a/skills/neuropixels-analysis/scripts/export_to_phy.py
++++ b/skills/neuropixels-analysis/scripts/export_to_phy.py
+@@ -7,10 +7,19 @@ Usage:
+ """
+ 
+ import argparse
++import sys
+ from pathlib import Path
+ 
+-import spikeinterface.full as si
+-from spikeinterface.exporters import export_to_phy
++
++def _load_dependencies() -> None:
++    """Import spikeinterface. Called after the arguments are parsed, so ``--help`` works without them."""
++    global si, export_to_phy
++    try:
++        import spikeinterface.full as si
++        from spikeinterface.exporters import export_to_phy
++    except ImportError as exc:
++        print(f"export_to_phy.py needs spikeinterface ({exc}): uv pip install 'spikeinterface[full]'", file=sys.stderr)
++        raise SystemExit(2) from None
+ 
+ 
+ def export_phy(
+@@ -65,6 +74,7 @@ def main():
+     parser.add_argument('--n-jobs', type=int, default=-1, help='Number of parallel jobs')
+ 
+     args = parser.parse_args()
++    _load_dependencies()
+ 
+     export_phy(
+         args.analyzer,
+diff --git a/skills/neuropixels-analysis/scripts/neuropixels_pipeline.py b/skills/neuropixels-analysis/scripts/neuropixels_pipeline.py
+index 695243e..9c84aed 100644
+--- a/skills/neuropixels-analysis/scripts/neuropixels_pipeline.py
++++ b/skills/neuropixels-analysis/scripts/neuropixels_pipeline.py
+@@ -11,6 +11,8 @@ References:
+     - https://spikeinterface.readthedocs.io/en/stable/how_to/analyze_neuropixels.html
+     - https://github.com/AllenInstitute/ecephys_spike_sorting
+ """
++from __future__ import annotations
++
+ # research-agent-skills: utf-8 console output
+ import sys as _ras_sys
+ for _ras_stream in (_ras_sys.stdout, _ras_sys.stderr):
+@@ -18,10 +20,21 @@ for _ras_stream in (_ras_sys.stdout, _ras_sys.stderr):
+         _ras_stream.reconfigure(encoding="utf-8", errors="replace")
+ 
+ import argparse
++import sys
+ from pathlib import Path
+ import json
+-import spikeinterface.full as si
+-import numpy as np
++
++
++def _load_dependencies() -> None:
++    """Import spikeinterface and numpy. Called after the arguments are parsed, so ``--help`` works without them."""
++    global si, np
++    try:
++        import spikeinterface.full as si
++        import numpy as np
++    except ImportError as exc:
++        print(f"neuropixels_pipeline.py needs spikeinterface and numpy ({exc}): uv pip install 'spikeinterface[full]' numpy", file=sys.stderr)
++        raise SystemExit(2) from None
++
+ 
+ DEFAULT_STREAM = 'imec0.ap'
+ 
+@@ -438,6 +451,7 @@ if __name__ == '__main__':
+                         help='Curation method')
+ 
+     args = parser.parse_args()
++    _load_dependencies()
+ 
+     run_pipeline(
+         args.data_path,
+diff --git a/skills/neuropixels-analysis/scripts/preprocess_recording.py b/skills/neuropixels-analysis/scripts/preprocess_recording.py
+index dea8202..7db1bd8 100644
+--- a/skills/neuropixels-analysis/scripts/preprocess_recording.py
++++ b/skills/neuropixels-analysis/scripts/preprocess_recording.py
+@@ -7,9 +7,18 @@ Usage:
+ """
+ 
+ import argparse
++import sys
+ from pathlib import Path
+ 
+-import spikeinterface.full as si
++
++def _load_dependencies() -> None:
++    """Import spikeinterface. Called after the arguments are parsed, so ``--help`` works without them."""
++    global si
++    try:
++        import spikeinterface.full as si
++    except ImportError as exc:
++        print(f"preprocess_recording.py needs spikeinterface ({exc}): uv pip install 'spikeinterface[full]'", file=sys.stderr)
++        raise SystemExit(2) from None
+ 
+ 
+ def preprocess_recording(
+@@ -104,6 +113,7 @@ def main():
+     parser.add_argument('--n-jobs', type=int, default=-1, help='Number of parallel jobs')
+ 
+     args = parser.parse_args()
++    _load_dependencies()
+ 
+     preprocess_recording(
+         args.input,
+diff --git a/skills/neuropixels-analysis/scripts/run_sorting.py b/skills/neuropixels-analysis/scripts/run_sorting.py
+index f75f27d..64ea09a 100644
+--- a/skills/neuropixels-analysis/scripts/run_sorting.py
++++ b/skills/neuropixels-analysis/scripts/run_sorting.py
+@@ -7,9 +7,18 @@ Usage:
+ """
+ 
+ import argparse
++import sys
+ from pathlib import Path
+ 
+-import spikeinterface.full as si
++
++def _load_dependencies() -> None:
++    """Import spikeinterface. Called after the arguments are parsed, so ``--help`` works without them."""
++    global si
++    try:
++        import spikeinterface.full as si
++    except ImportError as exc:
++        print(f"run_sorting.py needs spikeinterface ({exc}): uv pip install 'spikeinterface[full]'", file=sys.stderr)
++        raise SystemExit(2) from None
+ 
+ 
+ # Default parameters for each sorter
+@@ -86,6 +95,7 @@ def main():
+     parser.add_argument('--n-jobs', type=int, default=-1, help='Number of parallel jobs')
+ 
+     args = parser.parse_args()
++    _load_dependencies()
+ 
+     run_sorting(
+         args.input,

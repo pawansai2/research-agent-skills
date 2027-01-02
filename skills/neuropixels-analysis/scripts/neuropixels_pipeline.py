@@ -11,6 +11,8 @@ References:
     - https://spikeinterface.readthedocs.io/en/stable/how_to/analyze_neuropixels.html
     - https://github.com/AllenInstitute/ecephys_spike_sorting
 """
+from __future__ import annotations
+
 # research-agent-skills: utf-8 console output
 import sys as _ras_sys
 for _ras_stream in (_ras_sys.stdout, _ras_sys.stderr):
@@ -18,18 +20,21 @@ for _ras_stream in (_ras_sys.stdout, _ras_sys.stderr):
         _ras_stream.reconfigure(encoding="utf-8", errors="replace")
 
 import argparse
+import sys
 from pathlib import Path
 import json
-try:
-    import spikeinterface.full as si
-except ImportError:
-    print("neuropixels-analysis: spikeinterface is not installed. Install with: uv pip install spikeinterface", file=__import__('sys').stderr)
-    raise SystemExit(2)
-try:
-    import numpy as np
-except ImportError:
-    print("neuropixels-analysis: numpy is not installed. Install with: uv pip install numpy", file=__import__('sys').stderr)
-    raise SystemExit(2)
+
+
+def _load_dependencies() -> None:
+    """Import spikeinterface and numpy. Called after the arguments are parsed, so ``--help`` works without them."""
+    global si, np
+    try:
+        import spikeinterface.full as si
+        import numpy as np
+    except ImportError as exc:
+        print(f"neuropixels_pipeline.py needs spikeinterface and numpy ({exc}): uv pip install 'spikeinterface[full]' numpy", file=sys.stderr)
+        raise SystemExit(2) from None
+
 
 DEFAULT_STREAM = 'imec0.ap'
 
@@ -446,6 +451,7 @@ if __name__ == '__main__':
                         help='Curation method')
 
     args = parser.parse_args()
+    _load_dependencies()
 
     run_pipeline(
         args.data_path,

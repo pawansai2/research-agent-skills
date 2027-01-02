@@ -7,19 +7,20 @@ Usage:
 """
 
 import argparse
+import sys
 from pathlib import Path
 import json
 
-try:
-    import pandas as pd
-except ImportError as _e:
-    print("neuropixels-analysis: pandas is not installed. Install with: uv pip install pandas", file=__import__('sys').stderr)
-    raise SystemExit(2)
-try:
-    import spikeinterface.full as si
-except ImportError as _e:
-    print("neuropixels-analysis: spikeinterface is not installed. Install with: uv pip install spikeinterface", file=__import__('sys').stderr)
-    raise SystemExit(2)
+
+def _load_dependencies() -> None:
+    """Import spikeinterface and pandas. Called after the arguments are parsed, so ``--help`` works without them."""
+    global pd, si
+    try:
+        import pandas as pd
+        import spikeinterface.full as si
+    except ImportError as exc:
+        print(f"compute_metrics.py needs spikeinterface and pandas ({exc}): uv pip install 'spikeinterface[full]' pandas", file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 # Curation criteria presets. snr and presence_ratio are minima, the other two are
@@ -177,6 +178,7 @@ def main():
     parser.add_argument('--n-jobs', type=int, default=-1, help='Number of parallel jobs')
 
     args = parser.parse_args()
+    _load_dependencies()
 
     compute_metrics(
         args.sorting,

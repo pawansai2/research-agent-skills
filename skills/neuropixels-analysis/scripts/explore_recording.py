@@ -7,21 +7,19 @@ Usage:
 """
 
 import argparse
-try:
-    import spikeinterface.full as si
-except ImportError:
-    print("neuropixels-analysis: spikeinterface is not installed. Install with: uv pip install spikeinterface", file=__import__('sys').stderr)
-    raise SystemExit(2)
-try:
-    import matplotlib.pyplot as plt
-except ImportError:
-    print("neuropixels-analysis: matplotlib is not installed. Install with: uv pip install matplotlib", file=__import__('sys').stderr)
-    raise SystemExit(2)
-try:
-    import numpy as np
-except ImportError:
-    print("neuropixels-analysis: numpy is not installed. Install with: uv pip install numpy", file=__import__('sys').stderr)
-    raise SystemExit(2)
+import sys
+
+
+def _load_dependencies() -> None:
+    """Import spikeinterface, matplotlib and numpy. Called after the arguments are parsed, so ``--help`` works without them."""
+    global si, plt, np
+    try:
+        import spikeinterface.full as si
+        import matplotlib.pyplot as plt
+        import numpy as np
+    except ImportError as exc:
+        print(f"explore_recording.py needs spikeinterface, matplotlib and numpy ({exc}): uv pip install 'spikeinterface[full]' matplotlib numpy", file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 def explore_recording(data_path: str, stream_name: str = 'imec0.ap'):
@@ -164,6 +162,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', default=None, help='Output directory for plots')
 
     args = parser.parse_args()
+    _load_dependencies()
 
     recording = explore_recording(args.data_path, args.stream)
 
