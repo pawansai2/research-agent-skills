@@ -37,6 +37,9 @@ https://github.com/KalarisLabs/research-agent-skills/security/advisories.
   with a 400 error (#2349).
 - The website's `llms.txt` was out of date and linked to 80 skills that no longer exist. It is now generated with the
   other copies.
+- `r-tidyverse-analysis`: `bootstrap_renv.R` creates the user library when no library is writable (R from apt),
+  instead of failing to install renv, and `run_r.py` lists package build errors (`ERROR: ...` on stdout) in
+  `r_errors` (#2122).
 - `verify_citations.py` sends the optional `CROSSREF_MAILTO` address to Crossref only. It used to go to every database.
 - skills.sh listed 330 skills because it keeps names that left the repository. `skills.sh.json` now redirects the 73
   merged names to their successors and hides the 7 removed ones, both generated from `third_party/aliases.yaml`.
