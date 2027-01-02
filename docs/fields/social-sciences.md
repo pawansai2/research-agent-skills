@@ -10,7 +10,7 @@ Choose the skill that fits your data and method. Ask the agent to keep measureme
 | Task | Skill | What to provide |
 |---|---|---|
 | Code qualitative data | [`qualitative-coding`](/skills/qualitative-coding) | Transcripts, codebook and coding rules |
-| Transcribe interviews | [`interview-transcription-diarization`](/skills/interview-transcription-diarization) | Audio files and speaker labels |
+| Transcribe interviews | [`interview-transcription-diarization`](/skills/interview-transcription-diarization) | Audio files and number of speakers |
 | Preregister a study | [`preregistration-osf`](/skills/preregistration-osf) | Hypotheses, design and analysis plan |
 | Write a registered report | [`registered-reports`](/skills/registered-reports) | Stage 1 protocol and reviewers' criteria |
 | Fit mixed-effects models | [`mixed-effects-models`](/skills/mixed-effects-models) | Data, grouping and random effects |
