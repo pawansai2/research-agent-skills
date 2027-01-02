@@ -14,18 +14,13 @@ Examples:
 
 import argparse
 
-try:
-    import numpy as np
-except ImportError:
-    import sys as _sys
-    print("scanpy: numpy is not installed. Install with: uv pip install numpy", file=_sys.stderr)
-    raise SystemExit(2)
-
 from _common import configure_scanpy, info, load_anndata
 
 
 def _is_integer_matrix(X, n=10000):
     """Return whether integer matrix."""
+    import numpy as np  # here, so --help works without numpy
+
     sub = X[:50] if X.shape[0] > 50 else X
     arr = sub.toarray() if hasattr(sub, "toarray") else np.asarray(sub)
     arr = arr.ravel()[:n]

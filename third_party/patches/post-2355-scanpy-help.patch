@@ -1,0 +1,20 @@
+diff --git a/skills/scanpy/scripts/inspect_data.py b/skills/scanpy/scripts/inspect_data.py
+index 7d4aad2..4a6ae91 100644
+--- a/skills/scanpy/scripts/inspect_data.py
++++ b/skills/scanpy/scripts/inspect_data.py
+@@ -14,13 +14,13 @@ Examples:
+ 
+ import argparse
+ 
+-import numpy as np
+-
+ from _common import configure_scanpy, info, load_anndata
+ 
+ 
+ def _is_integer_matrix(X, n=10000):
+     """Return whether integer matrix."""
++    import numpy as np  # here, so --help works without numpy
++
+     sub = X[:50] if X.shape[0] > 50 else X
+     arr = sub.toarray() if hasattr(sub, "toarray") else np.asarray(sub)
+     arr = arr.ravel()[:n]
