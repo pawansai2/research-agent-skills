@@ -41,6 +41,8 @@ https://github.com/KalarisLabs/research-agent-skills/security/advisories.
   instead of failing to install renv, and `run_r.py` lists package build errors (`ERROR: ...` on stdout) in
   `r_errors` (#2122).
 - `verify_citations.py` sends the optional `CROSSREF_MAILTO` address to Crossref only. It used to go to every database.
+- `bayesian-workflow-stan`: `assets/run_cmdstanpy.py` finds `diagnostics_gate.py` when copied out of the skill (or takes
+  `--gate`), checks this before sampling, and accepts `--adapt-delta` (#2119).
 - skills.sh listed 330 skills because it keeps names that left the repository. `skills.sh.json` now redirects the 73
   merged names to their successors and hides the 7 removed ones, both generated from `third_party/aliases.yaml`.
 - Website links to a merged skill's page now redirect to its successor.
