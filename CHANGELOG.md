@@ -23,15 +23,23 @@ https://github.com/KalarisLabs/research-agent-skills/security/advisories.
 - A walkthrough for a first pull request, an issue form for outdated facts, and a contributor section in the README.
 
 ### Changed
+- Website: the home page no longer inlines the 250-skill catalog as component data (the page drops from 174 KB to 80 KB
+  compressed); the catalog loads `/skills.json` and hydrates when the browser is idle. Lighthouse mobile: LCP 3.06 s to
+  2.04 s, performance 87 to 99 (#2147).
 - Marketplace bundles use `./skills` as their source, because Claude Code does not load a bundle that shares its folder
   with a `plugin.json`. Bundle names and skills are the same, and each bundle now carries the license notices.
 
 ### Fixed
-- `bayesian-workflow-stan`: `assets/run_cmdstanpy.py` finds `diagnostics_gate.py` when copied out of the skill (or takes
-  `--gate`), checks this before sampling, and accepts `--adapt-delta` (#2119).
+- `citation-verification`: the Crossref title search sends the first author in `query.author` instead of appending it to
+  the title, so a real DOI-less article is no longer reported as `not-found` when same-titled books rank first (#2347).
+- `pyzotero`: the BibTeX, bibliography and in-text citation examples put `limit` in `add_parameters`. Passed to
+  `top()`/`items()`, it replaced the format, so the BibTeX example wrote an empty `.bib` file and the other two failed
+  with a 400 error (#2349).
 - The website's `llms.txt` was out of date and linked to 80 skills that no longer exist. It is now generated with the
   other copies.
 - `verify_citations.py` sends the optional `CROSSREF_MAILTO` address to Crossref only. It used to go to every database.
+- `bayesian-workflow-stan`: `assets/run_cmdstanpy.py` finds `diagnostics_gate.py` when copied out of the skill (or takes
+  `--gate`), checks this before sampling, and accepts `--adapt-delta` (#2119).
 - skills.sh listed 330 skills because it keeps names that left the repository. `skills.sh.json` now redirects the 73
   merged names to their successors and hides the 7 removed ones, both generated from `third_party/aliases.yaml`.
 - Website links to a merged skill's page now redirect to its successor.
