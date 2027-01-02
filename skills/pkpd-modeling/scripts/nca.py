@@ -32,13 +32,6 @@ import sys
 from dataclasses import dataclass
 from typing import Sequence
 
-try:
-    import numpy as np
-except ImportError:
-    import sys as _sys
-    print("pkpd-modeling: numpy is not installed. Install with: uv pip install numpy", file=_sys.stderr)
-    raise SystemExit(2)
-
 from _common import (
     EXIT_INPUT,
     InputError,
@@ -49,6 +42,16 @@ from _common import (
     read_table,
     require_columns,
 )
+
+
+def _load_dependencies() -> None:
+    """Import numpy. Called after the arguments are parsed, so ``--help`` works without them."""
+    global np
+    try:
+        import numpy as np
+    except ImportError as exc:
+        print(f"nca.py needs numpy ({exc}): uv pip install numpy", file=sys.stderr)
+        raise SystemExit(2) from None
 
 BLQ_TOKENS = {"blq", "bql", "<lloq", "lloq", "bloq", "nq", "<loq"}
 
@@ -540,6 +543,7 @@ def build_parser() -> argparse.ArgumentParser:
 def run(argv: Sequence[str] | None = None) -> int:
     """Run."""
     args = build_parser().parse_args(argv)
+    _load_dependencies()
     if args.route == "iv-infusion" and args.tinf is None:
         print("error: --route iv-infusion needs --tinf (or a tinf column)", file=sys.stderr)
         return EXIT_INPUT

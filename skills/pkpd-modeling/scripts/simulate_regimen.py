@@ -21,24 +21,27 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from typing import Sequence
-
-try:
-    import numpy as np
-except ImportError:
-    import sys as _sys
-    print("pkpd-modeling: numpy is not installed. Install with: uv pip install numpy", file=_sys.stderr)
-    raise SystemExit(2)
 
 from _common import InputError, Report, add_format_argument, main_wrapper
 
-from _models import (
-    build_regimen,
-    disposition,
-    simulate_linear,
-    simulate_michaelis_menten,
-    steady_state_metrics,
-)
+
+def _load_dependencies() -> None:
+    """Import numpy. Called after the arguments are parsed, so ``--help`` works without them."""
+    global np, build_regimen, disposition, simulate_linear, simulate_michaelis_menten, steady_state_metrics
+    try:
+        import numpy as np
+        from _models import (  # _models imports numpy
+            build_regimen,
+            disposition,
+            simulate_linear,
+            simulate_michaelis_menten,
+            steady_state_metrics,
+        )
+    except ImportError as exc:
+        print(f"simulate_regimen.py needs numpy ({exc}): uv pip install numpy", file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 def summarise_interval(evaluate, start: float, end: float, points: int = 4001) -> dict[str, float]:
@@ -340,6 +343,7 @@ def _monte_carlo_section(args: argparse.Namespace, regimen, interval: float, hor
 def run(argv: Sequence[str] | None = None) -> int:
     """Run the regimen simulation CLI and emit the report."""
     args = build_parser().parse_args(argv)
+    _load_dependencies()
     _validate_args(args)
     report = Report()
 

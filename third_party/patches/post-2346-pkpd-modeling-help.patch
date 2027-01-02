@@ -1,0 +1,128 @@
+diff --git a/skills/pkpd-modeling/scripts/allometry_and_fih.py b/skills/pkpd-modeling/scripts/allometry_and_fih.py
+index 3b93d5f..084afcf 100644
+--- a/skills/pkpd-modeling/scripts/allometry_and_fih.py
++++ b/skills/pkpd-modeling/scripts/allometry_and_fih.py
+@@ -21,10 +21,9 @@ from __future__ import annotations
+ 
+ import argparse
+ import math
++import sys
+ from typing import Sequence
+ 
+-import numpy as np
+-
+ from _common import (
+     InputError,
+     Report,
+@@ -35,6 +34,16 @@ from _common import (
+     require_columns,
+ )
+ 
++
++def _load_dependencies() -> None:
++    """Import numpy. Called after the arguments are parsed, so ``--help`` works without them."""
++    global np
++    try:
++        import numpy as np
++    except ImportError as exc:
++        print(f"allometry_and_fih.py needs numpy ({exc}): uv pip install numpy", file=sys.stderr)
++        raise SystemExit(2) from None
++
+ # FDA, "Estimating the Maximum Safe Starting Dose in Initial Clinical Trials
+ # for Therapeutics in Adult Healthy Volunteers" (July 2005), Table 1. Km is the
+ # body-weight-to-surface-area factor; HED in mg/kg = animal mg/kg * Km_animal /
+@@ -366,6 +375,7 @@ _MODES = {"scale": _run_scale, "exponent": _run_exponent, "fih": _run_fih, "mabe
+ def run(argv: Sequence[str] | None = None) -> int:
+     """Run the selected mode (scale, exponent, fih or mabel) and emit the report."""
+     args = build_parser().parse_args(argv)
++    _load_dependencies()
+     chosen = [m for m in _MODES if getattr(args, m)]
+     if len(chosen) != 1:
+         raise InputError("choose exactly one of --scale, --exponent, --fih, --mabel")
+diff --git a/skills/pkpd-modeling/scripts/nca.py b/skills/pkpd-modeling/scripts/nca.py
+index 24df16d..bf6209b 100644
+--- a/skills/pkpd-modeling/scripts/nca.py
++++ b/skills/pkpd-modeling/scripts/nca.py
+@@ -32,8 +32,6 @@ import sys
+ from dataclasses import dataclass
+ from typing import Sequence
+ 
+-import numpy as np
+-
+ from _common import (
+     EXIT_INPUT,
+     InputError,
+@@ -45,6 +43,16 @@ from _common import (
+     require_columns,
+ )
+ 
++
++def _load_dependencies() -> None:
++    """Import numpy. Called after the arguments are parsed, so ``--help`` works without them."""
++    global np
++    try:
++        import numpy as np
++    except ImportError as exc:
++        print(f"nca.py needs numpy ({exc}): uv pip install numpy", file=sys.stderr)
++        raise SystemExit(2) from None
++
+ BLQ_TOKENS = {"blq", "bql", "<lloq", "lloq", "bloq", "nq", "<loq"}
+ 
+ ROUTES = {
+@@ -535,6 +543,7 @@ def build_parser() -> argparse.ArgumentParser:
+ def run(argv: Sequence[str] | None = None) -> int:
+     """Run."""
+     args = build_parser().parse_args(argv)
++    _load_dependencies()
+     if args.route == "iv-infusion" and args.tinf is None:
+         print("error: --route iv-infusion needs --tinf (or a tinf column)", file=sys.stderr)
+         return EXIT_INPUT
+diff --git a/skills/pkpd-modeling/scripts/simulate_regimen.py b/skills/pkpd-modeling/scripts/simulate_regimen.py
+index f539eb8..93a78c2 100644
+--- a/skills/pkpd-modeling/scripts/simulate_regimen.py
++++ b/skills/pkpd-modeling/scripts/simulate_regimen.py
+@@ -21,19 +21,27 @@ from __future__ import annotations
+ 
+ import argparse
+ import math
++import sys
+ from typing import Sequence
+ 
+-import numpy as np
+-
+ from _common import InputError, Report, add_format_argument, main_wrapper
+ 
+-from _models import (
+-    build_regimen,
+-    disposition,
+-    simulate_linear,
+-    simulate_michaelis_menten,
+-    steady_state_metrics,
+-)
++
++def _load_dependencies() -> None:
++    """Import numpy. Called after the arguments are parsed, so ``--help`` works without them."""
++    global np, build_regimen, disposition, simulate_linear, simulate_michaelis_menten, steady_state_metrics
++    try:
++        import numpy as np
++        from _models import (  # _models imports numpy
++            build_regimen,
++            disposition,
++            simulate_linear,
++            simulate_michaelis_menten,
++            steady_state_metrics,
++        )
++    except ImportError as exc:
++        print(f"simulate_regimen.py needs numpy ({exc}): uv pip install numpy", file=sys.stderr)
++        raise SystemExit(2) from None
+ 
+ 
+ def summarise_interval(evaluate, start: float, end: float, points: int = 4001) -> dict[str, float]:
+@@ -335,6 +343,7 @@ def _monte_carlo_section(args: argparse.Namespace, regimen, interval: float, hor
+ def run(argv: Sequence[str] | None = None) -> int:
+     """Run the regimen simulation CLI and emit the report."""
+     args = build_parser().parse_args(argv)
++    _load_dependencies()
+     _validate_args(args)
+     report = Report()
+ 

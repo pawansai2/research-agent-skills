@@ -21,14 +21,8 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from typing import Sequence
-
-try:
-    import numpy as np
-except ImportError:
-    import sys as _sys
-    print("pkpd-modeling: numpy is not installed. Install with: uv pip install numpy", file=_sys.stderr)
-    raise SystemExit(2)
 
 from _common import (
     InputError,
@@ -39,6 +33,16 @@ from _common import (
     read_table,
     require_columns,
 )
+
+
+def _load_dependencies() -> None:
+    """Import numpy. Called after the arguments are parsed, so ``--help`` works without them."""
+    global np
+    try:
+        import numpy as np
+    except ImportError as exc:
+        print(f"allometry_and_fih.py needs numpy ({exc}): uv pip install numpy", file=sys.stderr)
+        raise SystemExit(2) from None
 
 # FDA, "Estimating the Maximum Safe Starting Dose in Initial Clinical Trials
 # for Therapeutics in Adult Healthy Volunteers" (July 2005), Table 1. Km is the
@@ -371,6 +375,7 @@ _MODES = {"scale": _run_scale, "exponent": _run_exponent, "fih": _run_fih, "mabe
 def run(argv: Sequence[str] | None = None) -> int:
     """Run the selected mode (scale, exponent, fih or mabel) and emit the report."""
     args = build_parser().parse_args(argv)
+    _load_dependencies()
     chosen = [m for m in _MODES if getattr(args, m)]
     if len(chosen) != 1:
         raise InputError("choose exactly one of --scale, --exponent, --fih, --mabel")
