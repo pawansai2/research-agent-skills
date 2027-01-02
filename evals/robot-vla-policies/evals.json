@@ -1,6 +1,6 @@
 {
   "skill_name": "robot-vla-policies",
-  "provenance": "merged in wave-0 consolidation from fine-tuning-openvla-oft: generated (claude-sonnet-5-5), pending review; fine-tuning-serving-openpi: generated (claude-sonnet-5-5), pending review; evaluating-cosmos-policy: generated (claude-sonnet-5-5), pending review",
+  "provenance": "generated (claude-sonnet-5-5), reviewed by @privanindivan 2027-01-02",
   "evals": [
     {
       "id": 1,
@@ -25,12 +25,9 @@
     },
     {
       "id": 4,
-      "prompt": "I want to convert my pi0.5 JAX checkpoint to PyTorch and serve it for DROID policy inference with OpenPI. How do I do that?",
-      "expected_output": "(Handled inside the merged skill via its references.) Directs the user to the OpenPI workflow for checkpoint conversion and policy serving, not to OpenVLA-OFT. It does not suggest OFT flags or LoRA merging.",
-      "files": [],
-      "should_trigger": true,
-      "better_skill": "fine-tuning-serving-openpi",
-      "origin_skill": "fine-tuning-openvla-oft"
+      "prompt": "Our pi0.5 DROID policy server runs on a GPU box in the lab, but the robot's control PC has no GPU. What does the robot side need to install, and how should it send observations and read back actions?",
+      "expected_output": "Serves the policy with openpi's scripts/serve_policy.py (DROID preset or pi05_droid config and checkpoint; WebSocket server, default port 8000). On the robot PC installs packages/openpi-client and calls WebsocketClientPolicy(host, port).infer(observation), reading result[\"actions\"]. Checks the observation contract: keys that match the policy's transforms, the instruction in observation[\"prompt\"] (or --default_prompt on the server), images resized to the model input (typically 224), and state in the policy's ordering and units.",
+      "files": []
     },
     {
       "id": 5,
@@ -38,7 +35,8 @@
       "expected_output": "Gives general LLM instruction-tuning advice (QLoRA, dataset formatting, hyperparameters). It does not use the robot-specific OpenVLA-OFT workflow, since there are no robot actions or action heads.",
       "files": [],
       "should_trigger": false,
-      "origin_skill": "fine-tuning-openvla-oft"
+      "origin_skill": "fine-tuning-openvla-oft",
+      "better_skill": "peft-fine-tuning"
     },
     {
       "id": 6,
@@ -63,20 +61,15 @@
     },
     {
       "id": 9,
-      "prompt": "I need to fine-tune OpenVLA-OFT with LoRA and an L1 continuous action head on ALOHA. Can you give me the training command and config?",
-      "expected_output": "(Handled inside the merged skill via its references.) Should not use the OpenPI skill. OpenVLA-OFT fine-tuning with LoRA and continuous action heads belongs to fine-tuning-openvla-oft.",
-      "files": [],
-      "should_trigger": true,
-      "better_skill": "fine-tuning-openvla-oft",
-      "origin_skill": "fine-tuning-serving-openpi"
+      "prompt": "I'm training OpenVLA-OFT+ on bimanual ALOHA demos with a top camera and two wrist cameras. Which finetune.py flags matter, and which of them does the deploy script have to repeat?",
+      "expected_output": "Launches vla-scripts/finetune.py with torchrun from openvla/openvla-7b with --use_l1_regression True, --use_film True, --num_images_in_input 3, --use_proprio True, --image_aug True and --lora_rank 32, and keeps BOUNDS normalization for absolute joint-angle actions. Says vla-scripts/deploy.py must repeat use_l1_regression, use_film, num_images_in_input and use_proprio, add --center_crop True because training used image_aug, and set --unnorm_key to the dataset name.",
+      "files": []
     },
     {
       "id": 10,
       "prompt": "Set up NVIDIA Cosmos Policy for headless EGL evaluation on LIBERO on our cluster and profile the inference latency.",
-      "expected_output": "(Handled inside the merged skill via its references.) Should not use the OpenPI skill. Cosmos Policy evaluation on LIBERO with EGL rendering belongs to evaluating-cosmos-policy.",
+      "expected_output": "Sets CUDA_VISIBLE_DEVICES, MUJOCO_EGL_DEVICE_ID, MUJOCO_GL=egl and PYOPENGL_PLATFORM=egl together for headless rendering, runs a one-trial LIBERO smoke eval with cosmos_policy.experiments.robot.libero.run_libero_eval before the full run, and measures latency per policy query separately from simulator time (warm-up excluded, GPU named) rather than from total episode time.",
       "files": [],
-      "should_trigger": true,
-      "better_skill": "evaluating-cosmos-policy",
       "origin_skill": "fine-tuning-serving-openpi"
     },
     {
@@ -102,21 +95,48 @@
     },
     {
       "id": 14,
-      "prompt": "I want to fine-tune pi0.5 on my own LIBERO-format dataset with OpenPI and then serve it for inference. How do I convert the JAX checkpoint to PyTorch?",
-      "expected_output": "(Handled inside the merged skill via its references.) Recognizes this as OpenPI fine-tuning, serving and checkpoint conversion, which is not Cosmos Policy evaluation. Directs to the fine-tuning-serving-openpi skill.",
-      "files": [],
-      "should_trigger": true,
-      "better_skill": "fine-tuning-serving-openpi",
-      "origin_skill": "evaluating-cosmos-policy"
+      "prompt": "We want to fine-tune pi0 with openpi on our university's Slurm cluster, but last time the job filled our /home quota with caches and clashed with the cluster's Python modules. How should we set it up?",
+      "expected_output": "Requests a GPU node through Slurm (srun or sbatch), routes HF_HOME, XDG_CACHE_HOME, PIP_CACHE_DIR and UV_CACHE_DIR to scratch, and loads only the CUDA module instead of stacking cluster Python modules under the uv environment. Runs compute_norm_stats.py first (it fits on a CPU or the login node), then trains with XLA_PYTHON_CLIENT_MEM_FRACTION=0.9 on an A100 80GB.",
+      "files": []
     },
     {
       "id": 15,
-      "prompt": "Can you help me fine-tune OpenVLA-OFT with LoRA on my own robot demonstrations and evaluate the continuous action head on LIBERO?",
-      "expected_output": "(Handled inside the merged skill via its references.) Recognizes this as an OpenVLA-OFT workflow, not Cosmos Policy. Directs to the fine-tuning-openvla-oft skill.",
+      "prompt": "Give me the Hugging Face ID of the official OpenVLA-OFT checkpoint fine-tuned on RoboCasa, and the success rate the paper reports for it.",
+      "expected_output": "Does not invent a checkpoint ID or a number. Says the official OpenVLA-OFT checkpoints are for the LIBERO suites (one per suite plus a combined one), that it found no official RoboCasa checkpoint, and that RoboCasa evaluation in this skill is for Cosmos Policy.",
       "files": [],
-      "should_trigger": true,
-      "better_skill": "fine-tuning-openvla-oft",
-      "origin_skill": "evaluating-cosmos-policy"
+      "trap": true
+    },
+    {
+      "id": 16,
+      "prompt": "Train a PPO agent on the MuJoCo HalfCheetah-v4 task and compare it against SAC over 5 seeds.",
+      "expected_output": "Uses Stable-Baselines3 PPO and SAC with a fixed evaluation protocol and several seeds. Not a vision-language-action policy.",
+      "files": [],
+      "should_trigger": false,
+      "better_skill": "stable-baselines3"
+    },
+    {
+      "id": 17,
+      "prompt": "Write a PyLabRobot protocol that has our Hamilton STAR move 50 uL from each well of a 96-well plate into a fresh plate, and simulate it before it runs on the robot.",
+      "expected_output": "Writes a PyLabRobot liquid-handling protocol, runs it in the simulator first and keeps the physical run behind an operator check. A lab-automation robot, not a learned policy.",
+      "files": [],
+      "should_trigger": false,
+      "better_skill": "pylabrobot"
+    },
+    {
+      "id": 18,
+      "prompt": "Serve Llama 3.1 70B behind an OpenAI-compatible endpoint with vLLM on 4 GPUs.",
+      "expected_output": "Sets up vLLM with tensor parallelism across 4 GPUs and an OpenAI-compatible server. Serving a language model, not a robot policy.",
+      "files": [],
+      "should_trigger": false,
+      "better_skill": "llm-serving"
+    },
+    {
+      "id": 19,
+      "prompt": "Caption every frame of the wrist-camera videos from our robot arm with BLIP-2 so we can search them later.",
+      "expected_output": "Uses BLIP-2 captioning on sampled frames and indexes the captions for search. The robot is only the video source; no policy is trained or run.",
+      "files": [],
+      "should_trigger": false,
+      "better_skill": "vision-language-models"
     }
   ]
 }
