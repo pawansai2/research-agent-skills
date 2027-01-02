@@ -27,6 +27,8 @@ https://github.com/KalarisLabs/research-agent-skills/security/advisories.
   with a `plugin.json`. Bundle names and skills are the same, and each bundle now carries the license notices.
 
 ### Fixed
+- `citation-verification`: the Crossref title search sends the first author in `query.author` instead of appending it to
+  the title, so a real DOI-less article is no longer reported as `not-found` when same-titled books rank first (#2347).
 - `pyzotero`: the BibTeX, bibliography and in-text citation examples put `limit` in `add_parameters`. Passed to
   `top()`/`items()`, it replaced the format, so the BibTeX example wrote an empty `.bib` file and the other two failed
   with a 400 error (#2349).
