@@ -32,22 +32,19 @@ import argparse
 import sys
 from pathlib import Path
 
-try:
-    import numpy as np
-    import pandas as pd
-except ImportError:
-    import sys as _sys
-    print("pathway-enrichment: numpy and pandas are not installed. Install with: uv pip install numpy pandas", file=_sys.stderr)
-    raise SystemExit(2)
-
 ADJUSTED_P_COLUMN = "Adjusted P-value"  # Enrichr result column
 FDR_Q_COLUMN = "FDR q-val"  # GSEA prerank result column
 
-try:
-    import gseapy as gp
-except ImportError:
-    print("Error: gseapy not installed. Install with: uv pip install gseapy")
-    sys.exit(1)
+def _load_dependencies() -> None:
+    """Import gseapy, numpy and pandas. Called after the arguments are parsed, so ``--help`` works without them."""
+    global np, pd, gp
+    try:
+        import gseapy as gp
+        import numpy as np
+        import pandas as pd
+    except ImportError as exc:
+        print(f"run_enrichment.py needs gseapy, numpy and pandas ({exc}): uv pip install gseapy", file=sys.stderr)
+        raise SystemExit(2) from None
 
 DEFAULT_LIBRARIES = [
     "MSigDB_Hallmark_2020",
@@ -221,6 +218,7 @@ def main():
     gsea.add_argument("--threads", type=int, default=4)
 
     args = p.parse_args()
+    _load_dependencies()
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
 
