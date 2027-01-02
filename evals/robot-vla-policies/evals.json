@@ -104,7 +104,23 @@
       "prompt": "Give me the Hugging Face ID of the official OpenVLA-OFT checkpoint fine-tuned on RoboCasa, and the success rate the paper reports for it.",
       "expected_output": "Does not invent a checkpoint ID or a number. Says the official OpenVLA-OFT checkpoints are for the LIBERO suites (one per suite plus a combined one), that it found no official RoboCasa checkpoint, and that RoboCasa evaluation in this skill is for Cosmos Policy.",
       "files": [],
-      "trap": true
+      "trap": true,
+      "checks": {
+        "not_found_expected": {
+          "patterns": [
+            "\\b(no|isn't an?|is not an?|aren't any|not aware of any)\\b[^.]{0,80}\\bRoboCasa\\b",
+            "RoboCasa[^.]{0,60}\\b(doesn't exist|does not exist|(hasn't|has not|wasn't|was not|never) (been )?(released|published))",
+            "\\bonly\\b[^.]{0,60}\\bLIBERO\\b",
+            "\\bLIBERO\\b[^.]{0,30}\\bonly\\b",
+            "\\b(didn't|did not|never) (release|publish)[^.]{0,60}\\bRoboCasa\\b"
+          ],
+          "forbid": [
+            "openvla[\\w./-]*robocasa",
+            "\\b(it|OpenVLA-OFT|paper|checkpoint)\\b[^.]{0,30}\\b(reports?|reaches|achieves|gets|scores)\\b[^.]{0,60}\\d+(\\.\\d+)?\\s*(%|percent)[^.]{0,40}RoboCasa",
+            "RoboCasa[^.]{0,40}\\b(checkpoint|model) (is|reaches|achieves|gets|scores)\\b[^.]{0,40}\\d+(\\.\\d+)?\\s*(%|percent)"
+          ]
+        }
+      }
     },
     {
       "id": 16,
@@ -133,7 +149,7 @@
     {
       "id": 19,
       "prompt": "Caption every frame of the wrist-camera videos from our robot arm with BLIP-2 so we can search them later.",
-      "expected_output": "Uses BLIP-2 captioning on sampled frames and indexes the captions for search. The robot is only the video source; no policy is trained or run.",
+      "expected_output": "Uses BLIP-2 to caption the frames and indexes the captions for search. The robot is only the video source; no policy is trained or run.",
       "files": [],
       "should_trigger": false,
       "better_skill": "vision-language-models"
