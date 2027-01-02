@@ -34,23 +34,27 @@ for _ras_stream in (_ras_sys.stdout, _ras_sys.stderr):
 
 import argparse
 import time
+import sys
 import warnings
 from typing import Any
 
 from _onekgpd_common import _emit, _fail, _split_csv
 
-try:
-    from dnaerys import (
-        AnnotationFilter,
-        DnaerysError,
-        DnaerysIncompleteResultWarning,
-        DnaerysClient,
-        Region,
-    )
-except ImportError:
-    import sys as _sys
-    print("onekgpd: dnaerys is not installed. Install with: uv pip install dnaerys", file=_sys.stderr)
-    raise SystemExit(2)
+
+def _load_dependencies() -> None:
+    """Import dnaerys. Called after the arguments are parsed, so ``--help`` works without them."""
+    global AnnotationFilter, DnaerysClient, DnaerysError, DnaerysIncompleteResultWarning, Region
+    try:
+        from dnaerys import (
+            AnnotationFilter,
+            DnaerysClient,
+            DnaerysError,
+            DnaerysIncompleteResultWarning,
+            Region,
+        )
+    except ImportError as exc:
+        print(f"onekgpd_api.py needs dnaerys ({exc}): uv pip install dnaerys", file=sys.stderr)
+        raise SystemExit(2) from None
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -783,9 +787,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     """Run the command-line interface."""
+    args = build_parser().parse_args(argv)
+    _load_dependencies()
     # Incompleteness is surfaced via result metadata and the summary, not warnings.
     warnings.simplefilter("ignore", DnaerysIncompleteResultWarning)
-    args = build_parser().parse_args(argv)
     try:
         args.func(args)
     except (DnaerysError, ValueError) as e:
