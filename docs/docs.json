@@ -12,15 +12,10 @@
     "languages": [
       {
         "language": "en",
-        "default": true,
         "groups": [
           {
             "group": "Get started",
-            "pages": [
-              "index",
-              "getting-started/quickstart",
-              "getting-started/installation"
-            ]
+            "pages": ["index", "getting-started/quickstart", "getting-started/installation"]
           },
           {
             "group": "Research workflows",
@@ -31,8 +26,10 @@
               "guides/systematic-review",
               "guides/meta-analysis-worked-example",
               "guides/check-if-a-doi-is-real",
+              "guides/zotero-to-checked-bibliography",
               "guides/claude-skills-for-literature-review",
-              "guides/case-study-fly-brain"
+              "guides/case-study-fly-brain",
+              "guides/showcase"
             ]
           },
           {
@@ -44,14 +41,13 @@
               "fields/biology",
               "fields/chemistry",
               "fields/medicine",
-              "fields/physics"
+              "fields/physics",
+              "fields/social-sciences"
             ]
           },
           {
             "group": "All skills",
-            "pages": [
-              "skills/index"
-            ]
+            "pages": ["skills/index"]
           },
           {
             "group": "Reference",
@@ -71,13 +67,20 @@
         ]
       },
       {
+        "language": "fil",
+        "groups": [
+          {
+            "group": "Magsimula",
+            "pages": ["fil/getting-started/quickstart"]
+          }
+        ]
+      },
+      {
         "language": "hi",
         "groups": [
           {
             "group": "शुरू करें",
-            "pages": [
-              "hi/getting-started/quickstart"
-            ]
+            "pages": ["hi/getting-started/quickstart"]
           }
         ]
       }
@@ -113,35 +116,17 @@
       {
         "header": "Find us on",
         "items": [
-          {
-            "label": "GitHub",
-            "href": "https://github.com/KalarisLabs/research-agent-skills"
-          },
-          {
-            "label": "skills.sh",
-            "href": "https://skills.sh/kalarislabs/research-agent-skills"
-          },
-          {
-            "label": "Skills Directory",
-            "href": "https://www.skillsdirectory.com/authors/kalarislabs"
-          }
+          { "label": "GitHub", "href": "https://github.com/KalarisLabs/research-agent-skills" },
+          { "label": "skills.sh", "href": "https://skills.sh/kalarislabs/research-agent-skills" },
+          { "label": "Skills Directory", "href": "https://www.skillsdirectory.com/authors/kalarislabs" }
         ]
       },
       {
         "header": "For agents",
         "items": [
-          {
-            "label": "llms.txt",
-            "href": "https://raw.githubusercontent.com/KalarisLabs/research-agent-skills/main/llms.txt"
-          },
-          {
-            "label": "llms-full.txt",
-            "href": "https://raw.githubusercontent.com/KalarisLabs/research-agent-skills/main/llms-full.txt"
-          },
-          {
-            "label": "Skill catalog (JSON)",
-            "href": "https://raw.githubusercontent.com/KalarisLabs/research-agent-skills/main/catalog/skills.json"
-          }
+          { "label": "llms.txt", "href": "https://raw.githubusercontent.com/KalarisLabs/research-agent-skills/main/llms.txt" },
+          { "label": "llms-full.txt", "href": "https://raw.githubusercontent.com/KalarisLabs/research-agent-skills/main/llms-full.txt" },
+          { "label": "Skill catalog (JSON)", "href": "https://raw.githubusercontent.com/KalarisLabs/research-agent-skills/main/catalog/skills.json" }
         ]
       }
     ]
